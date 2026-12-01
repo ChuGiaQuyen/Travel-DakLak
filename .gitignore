@@ -28,4 +28,9 @@ Thumbs.db
 
 # misc
 *.tsbuildinfo
+
+# markdown docs (keep README.md)
+*.md
+!README.md
+!**/README.md
 " filePath="E:\Code-App\Project-4\.gitignore"
