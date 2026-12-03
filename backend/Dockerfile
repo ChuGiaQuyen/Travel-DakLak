@@ -29,8 +29,8 @@ RUN php artisan key:generate --force \
     && php artisan view:cache \
     && php artisan storage:link
 
-COPY docker/nginx.conf /etc/nginx/nginx.conf
-COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY backend/docker/nginx.conf /etc/nginx/nginx.conf
+COPY backend/docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
 EXPOSE 8080
 
