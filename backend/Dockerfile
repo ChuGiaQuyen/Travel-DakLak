@@ -18,10 +18,10 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
-COPY composer.json composer.lock ./
+COPY backend/composer.json backend/composer.lock ./
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
-COPY . .
+COPY backend/. .
 
 RUN php artisan key:generate --force \
     && php artisan config:cache \
@@ -29,8 +29,8 @@ RUN php artisan key:generate --force \
     && php artisan view:cache \
     && php artisan storage:link
 
-COPY docker/nginx.conf /etc/nginx/nginx.conf
-COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY backend/docker/nginx.conf /etc/nginx/nginx.conf
+COPY backend/docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
 EXPOSE 8080
 
