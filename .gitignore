@@ -34,6 +34,7 @@ Thumbs.db
 !README.md
 !**/README.md
 !docs/*.md
+TODO.md
 .neon
 
 # lint output
