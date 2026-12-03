@@ -19,11 +19,13 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 
 COPY backend/composer.json backend/composer.lock ./
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+COPY backend/artisan ./
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts
 
 COPY backend/. .
 
-RUN php artisan key:generate --force \
+RUN php artisan package:discover --ansi \
+    && php artisan key:generate --force \
     && php artisan config:cache \
     && php artisan route:cache \
     && php artisan view:cache \
