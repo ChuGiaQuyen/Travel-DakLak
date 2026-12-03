@@ -1,77 +1,115 @@
 "use client";
 
-import { Skeleton as AntdSkeleton } from "antd";
-import { cn } from "@/lib/utils/helpers";
+import { HTMLAttributes, forwardRef } from "react";
+import styles from "./Skeleton.module.css";
 
-interface SkeletonProps {
-  variant?: "text" | "circular" | "rectangular" | "avatar" | "card" | "destination" | "list";
-  className?: string;
+export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
+  variant?: "text" | "circular" | "rectangular" | "avatar" | "button" | "input";
+  width?: string | number;
+  height?: string | number;
+  lines?: number;
   active?: boolean;
 }
 
-export function Skeleton({ variant = "text", className, active = true, ...props }: SkeletonProps) {
-  const baseClassName = cn("w-full", className);
+export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
+  (
+    {
+      variant = "text",
+      width,
+      height,
+      lines,
+      active = true,
+      className = "",
+      style,
+      ...props
+    },
+    ref
+  ) => {
+    const skeletonStyle: React.CSSProperties = {
+      ...style,
+      width: typeof width === "number" ? `${width}px` : width,
+      height: typeof height === "number" ? `${height}px` : height,
+    };
 
-  switch (variant) {
-    case "circular":
-      return <AntdSkeleton active={active} avatar className={baseClassName} {...props} />;
-    case "rectangular":
-      return <AntdSkeleton active={active} paragraph={{ rows: 3 }} className={baseClassName} {...props} />;
-    case "avatar":
-      return <AntdSkeleton active={active} avatar className={baseClassName} {...props} />;
-    case "card":
+    if (variant === "text" && lines && lines > 1) {
       return (
-        <div className={cn("space-y-4", baseClassName)}>
-          <AntdSkeleton active={active} className={cn(baseClassName, "aspect-video rounded-lg")} />
-          <AntdSkeleton active={active} title={{ width: "60%" }} />
-          <AntdSkeleton active={active} paragraph={{ rows: 2, width: "80%" }} />
-          <AntdSkeleton active={active} paragraph={{ rows: 1, width: "40%" }} />
-        </div>
-      );
-    case "destination":
-      return (
-        <div className={cn("space-y-3", baseClassName)}>
-          <AntdSkeleton active={active} className="rounded-lg aspect-video" />
-          <div className="flex items-center gap-3">
-            <AntdSkeleton active={active} avatar />
-            <div className="flex-1 space-y-2">
-              <AntdSkeleton active={active} title={{ width: "70%" }} />
-              <AntdSkeleton active={active} paragraph={{ rows: 1, width: "50%" }} />
-            </div>
-          </div>
-        </div>
-      );
-    case "list":
-      return (
-        <div className={cn("space-y-4", baseClassName)}>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="flex gap-4">
-              <AntdSkeleton active={active} className="rounded-lg flex-shrink-0" style={{ width: 120, height: 80 }} />
-              <div className="flex-1 space-y-2 min-w-0">
-                <AntdSkeleton active={active} title={{ width: "80%" }} />
-                <AntdSkeleton active={active} paragraph={{ rows: 1, width: "60%" }} />
-                <AntdSkeleton active={active} paragraph={{ rows: 1, width: "40%" }} />
-              </div>
-            </div>
+        <div ref={ref} className={`${styles.skeleton} ${styles.text} ${lines > 1 ? styles.multiLine : ""} ${active ? styles.active : ""} ${className}`} style={skeletonStyle} {...props}>
+          {Array.from({ length: lines }).map((_, i) => (
+            <div key={i} className={styles.line} style={{ width: i === lines - 1 ? "60%" : "100%" }} />
           ))}
         </div>
       );
-    default:
-      return <AntdSkeleton active={active} paragraph={{ rows: 1 }} className={baseClassName} {...props} />;
+    }
+
+    return (
+      <div
+        ref={ref}
+        className={`${styles.skeleton} ${styles[variant]} ${active ? styles.active : ""} ${className}`}
+        style={skeletonStyle}
+        {...props}
+      />
+    );
   }
+);
+
+Skeleton.displayName = "Skeleton";
+
+export interface SkeletonCardProps extends HTMLAttributes<HTMLDivElement> {
+  active?: boolean;
+  hasAvatar?: boolean;
+  hasTitle?: boolean;
+  paragraph?: { rows?: number; width?: string | number };
 }
 
-export function SkeletonPage() {
-  return (
-    <div className="container py-8 space-y-8">
-      <Skeleton variant="rectangular" className="h-12 w-2/5" />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <Skeleton key={i} variant="destination" />
+export const SkeletonCard = forwardRef<HTMLDivElement, SkeletonCardProps>(
+  ({ active = true, hasAvatar = true, hasTitle = true, paragraph, className = "", ...props }, ref) => {
+    return (
+      <div ref={ref} className={`${styles.card} ${className}`} {...props}>
+        {hasAvatar && <Skeleton variant="avatar" active={active} width={80} height={80} />}
+        <div className={styles.cardContent} style={{ padding: hasAvatar ? "0 var(--spacing-md)" : "0" }}>
+          {hasTitle && <Skeleton variant="text" active={active} width="40%" height={24} />}
+          {paragraph && (
+            <Skeleton
+              variant="text"
+              active={active}
+              lines={paragraph.rows ?? 3}
+              width={paragraph.width ?? "100%"}
+              style={{ marginTop: "var(--spacing-md)" }}
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
+);
+
+SkeletonCard.displayName = "SkeletonCard";
+
+export interface SkeletonListProps extends HTMLAttributes<HTMLDivElement> {
+  count?: number;
+  active?: boolean;
+  item?: React.ReactNode;
+}
+
+export const SkeletonList = forwardRef<HTMLDivElement, SkeletonListProps>(
+  ({ count = 5, active = true, item, className = "", ...props }, ref) => {
+    return (
+      <div ref={ref} className={`${styles.list} ${className}`} {...props}>
+        {Array.from({ length: count }).map((_, i) => (
+          <div key={i} className={styles.listItem}>
+            {item || (
+              <SkeletonCard
+                active={active}
+                hasAvatar
+                hasTitle
+                paragraph={{ rows: 2 }}
+              />
+            )}
+          </div>
         ))}
       </div>
-    </div>
-  );
-}
+    );
+  }
+);
 
-export default Skeleton;
+SkeletonList.displayName = "SkeletonList";

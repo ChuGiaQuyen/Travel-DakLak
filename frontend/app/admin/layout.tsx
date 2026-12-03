@@ -12,24 +12,24 @@ import { useRouter } from "next/navigation";
 import { Skeleton } from "@/components/ui";
 
 function AdminLayoutContent({ children }: { children: ReactNode }) {
-  const { user, isLoading } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isLoading && (!user || user.role !== "admin")) {
+    if (!loading && (!user || user.role !== "admin")) {
       router.push("/");
     }
-  }, [user, isLoading, router]);
+  }, [user, loading, router]);
 
-  if (isLoading) {
+  if (loading) {
     return (
       <QueryProvider>
         <ThemeProvider>
           <AuthProvider>
             <AdminLayout>
               <div className="space-y-6">
-                <Skeleton variant="card" />
-                <Skeleton variant="card" />
+                <Skeleton variant="rectangular" height={120} />
+                <Skeleton variant="rectangular" height={120} />
               </div>
             </AdminLayout>
           </AuthProvider>

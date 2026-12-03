@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Roboto } from "next/font/google";
 import "./globals.css";
+import { Providers } from "@/components/providers/Providers";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
 
 const roboto = Roboto({
   variable: "--font-roboto",
@@ -51,8 +54,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Đắk Lắk Travel",
-    description:
-      "Khám phá đại ngàn, Chạm đến bản sắc - Nền tảng du lịch thông minh tỉnh Đắk Lắk",
+    description: "Khám phá đại ngàn, Chạm đến bản sắc - Nền tảng du lịch thông minh tỉnh Đắk Lắk",
     images: ["/og-image.jpg"],
   },
   verification: {
@@ -79,7 +81,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body className="min-h-screen flex flex-col bg-[var(--color-cream)] text-[var(--color-text-primary)]">
-        {children}
+        <Providers>
+          <Header />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

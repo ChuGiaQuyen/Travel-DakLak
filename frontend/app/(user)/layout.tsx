@@ -11,23 +11,27 @@ import { Skeleton } from "@/components/ui";
 import type { ReactNode } from "react";
 
 export default function UserRootLayout({ children }: { children: ReactNode }) {
-  const { user, isLoading } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isLoading && !user) {
+    if (!loading && !user) {
       router.push("/login");
     }
-  }, [user, isLoading, router]);
+  }, [user, loading, router]);
 
-  if (isLoading) {
+  if (loading) {
     return (
       <QueryProvider>
         <ThemeProvider>
           <AuthProvider>
             <PublicLayout>
               <div className="container py-12">
-                <Skeleton variant="list" />
+                <div className="space-y-4">
+                  <Skeleton variant="rectangular" height={120} />
+                  <Skeleton variant="rectangular" height={120} />
+                  <Skeleton variant="rectangular" height={120} />
+                </div>
               </div>
             </PublicLayout>
           </AuthProvider>

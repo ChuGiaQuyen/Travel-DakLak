@@ -61,6 +61,16 @@ class Destination extends Model
         return $this->hasMany(Favorite::class);
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class)->approved()->latest();
+    }
+
+    public function allReviews(): HasMany
+    {
+        return $this->hasMany(Review::class)->latest();
+    }
+
     public function itineraryItems(): HasMany
     {
         return $this->hasMany(ItineraryItem::class);

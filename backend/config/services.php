@@ -35,4 +35,28 @@ return [
         ],
     ],
 
+    'routing' => [
+        // Optional routing/directions provider (e.g. "osrm", "openrouteservice").
+        // When empty, directions are disabled and the API returns null routes.
+        'provider' => env('ROUTING_PROVIDER'),
+        'key' => env('ROUTING_API_KEY'),
+    ],
+
+    'ai' => [
+        // Active provider: "mock" (no key, local dev) or "gemini".
+        'provider' => env('AI_PROVIDER', 'mock'),
+        'timeout' => (int) env('AI_TIMEOUT', 30),
+        'rate_limit' => [
+            'chat_per_minute' => (int) env('AI_CHAT_PER_MINUTE', 10),
+        ],
+        'openai' => [
+            'key' => env('OPENAI_API_KEY'),
+            'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
+        ],
+        'gemini' => [
+            'key' => env('GEMINI_API_KEY'),
+            'model' => env('GEMINI_MODEL', 'gemini-1.5-flash'),
+        ],
+    ],
+
 ];

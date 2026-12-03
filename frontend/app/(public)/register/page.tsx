@@ -1,149 +1,145 @@
 "use client";
 
 import { useState } from "react";
-import { Form, Input, Button, Checkbox, Alert, Card, Typography } from "antd";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LockOutlined, UserOutlined, MailOutlined, UnlockOutlined } from "@ant-design/icons";
+import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "@/components/ui";
+import { Input } from "@/components/ui";
+import { Card } from "@/components/ui";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { toastError } from "@/components/ui";
+import { registerSchema, type RegisterInput } from "@/lib/validations/schemas";
+import { ToastProvider, useToast } from "@/components/ui/Toast";
+import { LockOutlined, UserOutlined, MailOutlined, EyeOutlined, EyeInvisibleOutlined } from "@ant-design/icons";
 
-const { Title, Text } = Typography;
-
-export default function RegisterPage() {
-  const [form] = Form.useForm();
-  const { register } = useAuth();
+function RegisterForm() {
   const router = useRouter();
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const { register: registerUser } = useAuth();
+  const { showToast } = useToast();
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const onFinish = async (values: {
-    name: string;
-    email: string;
-    password: string;
-    password_confirmation: string;
-    terms: boolean;
-  }) => {
-    setError("");
-    setLoading(true);
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm<RegisterInput>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      password_confirmation: "",
+    },
+  });
+
+  const password = watch("password");
+
+  const onSubmit = async (data: RegisterInput) => {
+    setIsLoading(true);
     try {
-      await register({
-        name: values.name,
-        email: values.email,
-        password: values.password,
-        password_confirmation: values.password_confirmation,
-      });
-      toastError("Đăng ký thành công!");
-      router.push("/account/profile");
+      await registerUser(data.name, data.email, data.password, data.password_confirmation);
+      showToast({ type: "success", message: "Đăng ký thành công! Đang chuyển hướng..." });
+      router.push("/");
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Đăng ký thất bại");
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Đăng ký thất bại. Vui lòng thử lại.";
+      showToast({ type: "error", message });
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
-  };
-
-  const validateConfirmPassword = (_rule: unknown, value: string) => {
-    const values = form.getFieldsValue();
-    if (value && value !== values.password) {
-      return Promise.reject(new Error("Mật khẩu xác nhận không khớp"));
-    }
-    return Promise.resolve();
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12 px-4 bg-[var(--color-cream)]">
-      <Card className="w-full max-w-md" size="small">
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 mb-6" aria-label="Đắk Lắk Travel - Trang chủ">
-            <span className="text-3xl font-bold text-[var(--color-primary)]">🌿</span>
-            <span className="text-2xl font-semibold text-[var(--color-text-primary)]">Đắk Lắk Travel</span>
-          </Link>
-          <Title level={4} className="text-[var(--color-text-primary)]">
-            Tạo tài khoản mới
-          </Title>
-          <Text type="secondary" className="mt-2 block">
-            Đăng ký để lưu địa điểm yêu thích, tạo lịch trình và sử dụng trợ lý AI.
-          </Text>
+    <Card variant="default" className="w-full max-w-md mx-auto">
+      <div className="text-center mb-8">
+        <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">Tạo tài khoản</h1>
+        <p className="text-[var(--color-text-secondary)] mt-1">Đăng ký để sử dụng đầy đủ tính năng</p>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <Input
+          label="Họ và tên"
+          type="text"
+          placeholder="Nguyễn Văn An"
+          leftIcon={<UserOutlined className="text-[var(--color-text-secondary)]" />}
+          error={errors.name?.message}
+          {...register("name")}
+        />
+
+        <Input
+          label="Email"
+          type="email"
+          placeholder="nguyenvanan@email.com"
+          leftIcon={<MailOutlined className="text-[var(--color-text-secondary)]" />}
+          error={errors.email?.message}
+          {...register("email")}
+        />
+
+        <Input
+          label="Mật khẩu"
+          type={showPassword ? "text" : "password"}
+          placeholder="Ít nhất 8 ký tự"
+          leftIcon={<LockOutlined className="text-[var(--color-text-secondary)]" />}
+          rightIcon={
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
+              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+            >
+              {showPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+            </button>
+          }
+          helperText="Ít nhất 8 ký tự"
+          error={errors.password?.message}
+          {...register("password")}
+        />
+
+        <Input
+          label="Xác nhận mật khẩu"
+          type={showPassword ? "text" : "password"}
+          placeholder="Nhập lại mật khẩu"
+          leftIcon={<LockOutlined className="text-[var(--color-text-secondary)]" />}
+          error={errors.password_confirmation?.message}
+          {...register("password_confirmation")}
+        />
+
+        <div className="flex items-start gap-2">
+          <input type="checkbox" id="terms" required className="mt-1 w-4 h-4 rounded border-[var(--color-border)] text-[var(--color-primary)] focus:ring-[var(--color-primary)]" />
+          <label htmlFor="terms" className="text-sm text-[var(--color-text-secondary)]">
+            Tôi đồng ý với{" "}
+            <Link href="/terms" className="text-[var(--color-primary)] hover:underline">Điều khoản sử dụng</Link>{" "}
+            và{" "}
+            <Link href="/privacy" className="text-[var(--color-primary)] hover:underline">Chính sách bảo mật</Link>
+          </label>
         </div>
 
-        {error && (
-          <Alert
-            message="Đăng ký thất bại"
-            description={error}
-            type="error"
-            showIcon
-            className="mb-6"
-            closable
-            onClose={() => setError("")}
-          />
-        )}
+        <Button type="submit" variant="primary" block size="large" loading={isLoading}>
+          Tạo tài khoản
+        </Button>
+      </form>
 
-        <Form form={form} onFinish={onFinish} layout="vertical" className="space-y-5">
-          <Form.Item
-            name="name"
-            label="Họ và tên"
-            rules={[{ required: true, message: "Vui lòng nhập họ và tên" }, { min: 2, message: "Tên quá ngắn" }]}
-          >
-            <Input prefix={<UserOutlined className="text-[var(--color-text-secondary)]" />} placeholder="Nguyễn Văn An" />
-          </Form.Item>
-
-          <Form.Item
-            name="email"
-            label="Email"
-            rules={[{ required: true, message: "Vui lòng nhập email" }, { type: "email", message: "Email không hợp lệ" }]}
-          >
-            <Input prefix={<MailOutlined className="text-[var(--color-text-secondary)]" />} placeholder="nhap@example.com" />
-          </Form.Item>
-
-          <Form.Item
-            name="password"
-            label="Mật khẩu"
-            rules={[
-              { required: true, message: "Vui lòng nhập mật khẩu" },
-              { min: 8, message: "Mật khẩu tối thiểu 8 ký tự" },
-            ]}
-          >
-            <Input.Password prefix={<LockOutlined className="text-[var(--color-text-secondary)]" />} placeholder="Mật khẩu" />
-          </Form.Item>
-
-          <Form.Item
-            name="password_confirmation"
-            label="Xác nhận mật khẩu"
-            rules={[{ required: true, message: "Vui lòng xác nhận mật khẩu" }, { validator: validateConfirmPassword }]}
-          >
-            <Input.Password prefix={<UnlockOutlined className="text-[var(--color-text-secondary)]" />} placeholder="Xác nhận mật khẩu" />
-          </Form.Item>
-
-          <Form.Item name="terms" valuePropName="checked" className="flex items-start gap-2">
-            <Checkbox>
-              <span className="text-sm text-[var(--color-text-secondary)]">
-                Tôi đồng ý với{" "}
-                <Link href="/terms" className="text-[var(--color-primary)] hover:underline">
-                  Điều khoản sử dụng
-                </Link>
-                {" và "}
-                <Link href="/privacy" className="text-[var(--color-primary)] hover:underline">
-                  Chính sách bảo mật
-                </Link>
-              </span>
-            </Checkbox>
-          </Form.Item>
-
-          <Form.Item>
-            <Button type="primary" htmlType="submit" block size="large" loading={loading} className="h-12">
-              Tạo tài khoản
-            </Button>
-          </Form.Item>
-        </Form>
-
-        <div className="mt-6 text-center text-[var(--color-text-secondary)]">
-          <Text>Đã có tài khoản? </Text>
+      <div className="mt-6 text-center">
+        <p className="text-[var(--color-text-secondary)]">
+          Đã có tài khoản?{" "}
           <Link href="/login" className="text-[var(--color-primary)] font-medium hover:underline">
             Đăng nhập ngay
           </Link>
-        </div>
-      </Card>
-    </div>
+        </p>
+      </div>
+    </Card>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <ToastProvider position="topRight">
+      <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-12 bg-[var(--color-cream)]">
+        <RegisterForm />
+      </div>
+    </ToastProvider>
   );
 }

@@ -1,103 +1,126 @@
 "use client";
 
-import { useState } from "react";
-import { Form, Input, Button, Checkbox, Alert, Card, Typography } from "antd";
+import { useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { LockOutlined, MailOutlined } from "@ant-design/icons";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "@/components/ui";
+import { Input } from "@/components/ui";
+import { Card } from "@/components/ui";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { toastError } from "@/components/ui";
+import { loginSchema, type LoginInput } from "@/lib/validations/schemas";
+import { ToastProvider, useToast } from "@/components/ui/Toast";
+import { LockOutlined, UserOutlined, MailOutlined, EyeOutlined, EyeInvisibleOutlined } from "@ant-design/icons";
 
-const { Title, Text } = Typography;
-
-export default function LoginPage() {
-  const [form] = Form.useForm();
-  const { login } = useAuth();
+function LoginForm() {
   const router = useRouter();
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const searchParams = useSearchParams();
+  const { login } = useAuth();
+  const { showToast } = useToast();
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const onFinish = async (values: { email: string; password: string; remember: boolean }) => {
-    setError("");
-    setLoading(true);
+  const callbackUrl = searchParams.get("callbackUrl") || "/";
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  const onSubmit = async (data: LoginInput) => {
+    setIsLoading(true);
     try {
-      await login(values.email, values.password);
-      toastError("Đăng nhập thành công!");
-      router.push("/account/profile");
+      await login(data.email, data.password);
+      showToast({ type: "success", message: "Đăng nhập thành công!" });
+      router.push(callbackUrl);
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Đăng nhập thất bại");
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.";
+      showToast({ type: "error", message });
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12 px-4 bg-[var(--color-cream)]">
-      <Card className="w-full max-w-md" size="small">
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 mb-6" aria-label="Đắk Lắk Travel - Trang chủ">
-            <span className="text-3xl font-bold text-[var(--color-primary)]">🌿</span>
-            <span className="text-2xl font-semibold text-[var(--color-text-primary)]">Đắk Lắk Travel</span>
+    <Card variant="default" className="w-full max-w-md mx-auto">
+      <div className="text-center mb-8">
+        <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">Đăng nhập</h1>
+        <p className="text-[var(--color-text-secondary)] mt-1">Nhập thông tin để truy cập tài khoản</p>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <Input
+          label="Email"
+          type="email"
+          placeholder="nhap@email.com"
+          leftIcon={<MailOutlined className="text-[var(--color-text-secondary)]" />}
+          error={errors.email?.message}
+          {...register("email")}
+        />
+
+        <Input
+          label="Mật khẩu"
+          type={showPassword ? "text" : "password"}
+          placeholder="••••••••"
+          leftIcon={<LockOutlined className="text-[var(--color-text-secondary)]" />}
+          rightIcon={
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
+              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+            >
+              {showPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+            </button>
+          }
+          error={errors.password?.message}
+          {...register("password")}
+        />
+
+        <div className="flex items-center justify-between">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" className="w-4 h-4 rounded border-[var(--color-border)] text-[var(--color-primary)] focus:ring-[var(--color-primary)]" />
+            <span className="text-sm text-[var(--color-text-secondary)]">Ghi nhớ đăng nhập</span>
+          </label>
+          <Link href="/forgot-password" className="text-sm text-[var(--color-primary)] hover:underline">
+            Quên mật khẩu?
           </Link>
-          <Title level={4} className="text-[var(--color-text-primary)]">
-            Đăng nhập tài khoản
-          </Title>
-          <Text type="secondary" className="mt-2 block">
-            Chào mừng bạn quay lại! Nhập thông tin để tiếp tục.
-          </Text>
         </div>
 
-        {error && (
-          <Alert
-            message="Đăng nhập thất bại"
-            description={error}
-            type="error"
-            showIcon
-            className="mb-6"
-            closable
-            onClose={() => setError("")}
-          />
-        )}
+        <Button type="submit" variant="primary" block size="large" loading={isLoading}>
+          Đăng nhập
+        </Button>
+      </form>
 
-        <Form form={form} onFinish={onFinish} layout="vertical" className="space-y-5">
-          <Form.Item
-            name="email"
-            label="Email"
-            rules={[{ required: true, message: "Vui lòng nhập email" }, { type: "email", message: "Email không hợp lệ" }]}
-          >
-            <Input prefix={<MailOutlined className="text-[var(--color-text-secondary)]" />} placeholder="nhap@example.com" />
-          </Form.Item>
-
-          <Form.Item
-            name="password"
-            label="Mật khẩu"
-            rules={[{ required: true, message: "Vui lòng nhập mật khẩu" }]}
-          >
-            <Input.Password prefix={<LockOutlined className="text-[var(--color-text-secondary)]" />} placeholder="Mật khẩu" />
-          </Form.Item>
-
-          <Form.Item name="remember" valuePropName="checked" className="flex items-center justify-between">
-            <Checkbox>Ghi nhớ đăng nhập</Checkbox>
-            <Link href="/forgot-password" className="text-sm text-[var(--color-primary)] hover:underline">
-              Quên mật khẩu?
-            </Link>
-          </Form.Item>
-
-          <Form.Item>
-            <Button type="primary" htmlType="submit" block size="large" loading={loading} className="h-12">
-              Đăng nhập
-            </Button>
-          </Form.Item>
-        </Form>
-
-        <div className="mt-6 text-center text-[var(--color-text-secondary)]">
-          <Text>Chưa có tài khoản? </Text>
+      <div className="mt-6 text-center">
+        <p className="text-[var(--color-text-secondary)]">
+          Chưa có tài khoản?{" "}
           <Link href="/register" className="text-[var(--color-primary)] font-medium hover:underline">
             Đăng ký ngay
           </Link>
-        </div>
-      </Card>
-    </div>
+        </p>
+      </div>
+    </Card>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <ToastProvider position="topRight">
+      <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-12 bg-[var(--color-cream)]">
+        <Suspense fallback={<div className="animate-pulse"><Card variant="outlined" className="w-full max-w-md"><div className="h-8 bg-[var(--color-border)] rounded mb-4" /><div className="h-8 bg-[var(--color-border)] rounded mb-4" /><div className="h-8 bg-[var(--color-border)] rounded mb-4" /><div className="h-10 bg-[var(--color-border)] rounded" /></Card></div>}>
+          <LoginForm />
+        </Suspense>
+      </div>
+    </ToastProvider>
   );
 }

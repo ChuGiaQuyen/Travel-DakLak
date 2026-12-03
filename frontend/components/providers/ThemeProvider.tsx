@@ -1,53 +1,96 @@
 "use client";
 
-import { ConfigProvider } from "antd";
-import { type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
+type Theme = "light" | "dark" | "system";
+
+interface ThemeContextValue {
+  theme: Theme;
+  resolvedTheme: "light" | "dark";
+  setTheme: (theme: Theme) => void;
+}
+
+const ThemeContext = createContext<ThemeContextValue | null>(null);
+
+interface ThemeProviderProps {
+  children: ReactNode;
+  defaultTheme?: Theme;
+  storageKey?: string;
+}
+
+export function ThemeProvider({
+  children,
+  defaultTheme = "system",
+  storageKey = "daklak-travel-theme",
+}: ThemeProviderProps) {
+  const [theme, setTheme] = useState<Theme>(defaultTheme);
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const stored = localStorage.getItem(storageKey) as Theme | null;
+    if (stored) {
+      setTheme(stored);
+    }
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!mounted) return;
+
+    const root = document.documentElement;
+    let resolved: "light" | "dark";
+
+    if (theme === "system") {
+      resolved = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    } else {
+      resolved = theme;
+    }
+
+    setResolvedTheme(resolved);
+    root.setAttribute("data-theme", resolved);
+    localStorage.setItem(storageKey, theme);
+  }, [theme, mounted, storageKey]);
+
+  useEffect(() => {
+    if (!mounted || theme !== "system") return;
+
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleChange = (e: MediaQueryListEvent) => {
+      const resolved = e.matches ? "dark" : "light";
+      setResolvedTheme(resolved);
+      document.documentElement.setAttribute("data-theme", resolved);
+    };
+
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, [theme, mounted]);
+
+  const value = {
+    theme,
+    resolvedTheme,
+    setTheme: (newTheme: Theme) => setTheme(newTheme),
+  };
+
+  if (!mounted) {
+    return (
+      <ThemeContext.Provider value={value}>
+        {children}
+      </ThemeContext.Provider>
+    );
+  }
+
   return (
-    <ConfigProvider
-      theme={{
-        token: {
-          colorPrimary: "#173f35",
-          colorPrimaryHover: "#245747",
-          colorSuccess: "#287a50",
-          colorError: "#c0392b",
-          colorWarning: "#d6a66a",
-          colorInfo: "#173f35",
-          borderRadius: 8,
-          fontFamily: "var(--font-vietnam-pro), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-        },
-        components: {
-          Button: {
-            borderRadius: 8,
-            controlHeight: 44,
-            fontWeight: 500,
-          },
-          Card: {
-            borderRadius: 12,
-            boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
-          },
-          Input: {
-            borderRadius: 8,
-            controlHeight: 44,
-          },
-          Select: {
-            borderRadius: 8,
-            controlHeight: 44,
-          },
-          Modal: {
-            borderRadius: 12,
-          },
-          Table: {
-            borderRadius: 8,
-          },
-          Tag: {
-            borderRadius: 6,
-          },
-        },
-      }}
-    >
+    <ThemeContext.Provider value={value}>
       {children}
-    </ConfigProvider>
+    </ThemeContext.Provider>
   );
+}
+
+export function useTheme() {
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error("useTheme must be used within a ThemeProvider");
+  }
+  return context;
 }

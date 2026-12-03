@@ -1,81 +1,76 @@
 "use client";
 
-import { Card as AntdCard, type CardProps as AntdCardProps } from "antd";
-import { type ReactNode, type ForwardRefExoticComponent, type RefAttributes, forwardRef } from "react";
-import { cn } from "@/lib/utils/helpers";
+import { HTMLAttributes, forwardRef } from "react";
+import styles from "./Card.module.css";
 
-interface CardProps extends Omit<AntdCardProps, "className"> {
-  className?: string;
+export interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  variant?: "default" | "outlined" | "elevated";
   hoverable?: boolean;
-  children: ReactNode;
+  cover?: React.ReactNode;
+  actions?: React.ReactNode;
 }
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(
-  ({ className, hoverable = false, children, ...props }, ref) => {
+  ({ children, variant = "default", hoverable = false, cover, actions, className = "", ...props }, ref) => {
     return (
-      <AntdCard
+      <div
         ref={ref}
-        className={cn(
-          "transition-shadow duration-200",
-          hoverable && "hover:shadow-lg hover:-translate-y-0.5 cursor-pointer",
-          className
-        )}
+        className={`${styles.card} ${styles[variant]} ${hoverable ? styles.hoverable : ""} ${className}`}
         {...props}
       >
-        {children}
-      </AntdCard>
+        {cover && <div className={styles.cover}>{cover}</div>}
+        <div className={styles.content}>{children}</div>
+        {actions && <div className={styles.actions}>{actions}</div>}
+      </div>
     );
   }
-) as ForwardRefExoticComponent<RefAttributes<HTMLDivElement> & CardProps>;
+);
 
 Card.displayName = "Card";
 
-export interface CardHeaderProps {
-  title: string;
-  subtitle?: string;
-  extra?: ReactNode;
-  className?: string;
+export interface CardMetaProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  avatar?: React.ReactNode;
+  extra?: React.ReactNode;
 }
 
-export function CardHeader({ title, subtitle, extra, className }: CardHeaderProps) {
-  return (
-    <div className={cn("flex items-start justify-between gap-4 mb-4", className)}>
-      <div>
-        <h3 className="text-lg font-semibold text-[var(--color-text-primary)]">{title}</h3>
-        {subtitle && <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">{subtitle}</p>}
+export const CardMeta = forwardRef<HTMLDivElement, CardMetaProps>(
+  ({ title, description, avatar, extra, className = "", children, ...props }, ref) => {
+    return (
+      <div ref={ref} className={`${styles.meta} ${className}`} {...props}>
+        {avatar && <div className={styles.avatar}>{avatar}</div>}
+        <div className={styles.metaDetail}>
+          <div className={styles.metaTitle}>{title}</div>
+          {description && <div className={styles.metaDescription}>{description}</div>}
+        </div>
+        {extra && <div className={styles.metaExtra}>{extra}</div>}
+        {children}
       </div>
-      {extra && <div className="flex-shrink-0">{extra}</div>}
-    </div>
-  );
+    );
+  }
+);
+
+CardMeta.displayName = "CardMeta";
+
+export interface CardGridProps extends HTMLAttributes<HTMLDivElement> {
+  columns?: 1 | 2 | 3 | 4;
+  gap?: "small" | "medium" | "large";
 }
 
-export interface CardContentProps {
-  children: ReactNode;
-  className?: string;
-}
+export const CardGrid = forwardRef<HTMLDivElement, CardGridProps>(
+  ({ children, columns = 3, gap = "medium", className = "", ...props }, ref) => {
+    return (
+      <div
+        ref={ref}
+        className={`${styles.grid} ${styles[`gap${gap.charAt(0).toUpperCase() + gap.slice(1)}`]} ${className}`}
+        style={{ gridTemplateColumns: `repeat(${columns}, 1fr)` } as React.CSSProperties}
+        {...props}
+      >
+        {children}
+      </div>
+    );
+  }
+);
 
-export function CardContent({ children, className }: CardContentProps) {
-  return <div className={cn("text-[var(--color-text-primary)]", className)}>{children}</div>;
-}
-
-export interface CardFooterProps {
-  children: ReactNode;
-  className?: string;
-  divided?: boolean;
-}
-
-export function CardFooter({ children, className, divided = true }: CardFooterProps) {
-  return (
-    <div
-      className={cn(
-        "flex items-center gap-3 mt-4 pt-4",
-        divided && "border-t border-[var(--color-border)]",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
-export default Card;
+CardGrid.displayName = "CardGrid";

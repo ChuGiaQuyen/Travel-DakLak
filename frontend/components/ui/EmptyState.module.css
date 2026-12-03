@@ -1,0 +1,78 @@
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--spacing-2xl) var(--spacing-lg);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  min-height: 300px;
+}
+
+.small {
+  min-height: 200px;
+  padding: var(--spacing-xl) var(--spacing-md);
+}
+
+.medium {
+  min-height: 300px;
+  padding: var(--spacing-2xl) var(--spacing-lg);
+}
+
+.large {
+  min-height: 400px;
+  padding: var(--spacing-2xl) var(--spacing-xl);
+}
+
+.image {
+  margin-bottom: var(--spacing-lg);
+  opacity: 0.6;
+}
+
+.icon {
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-lg);
+  opacity: 0.5;
+}
+
+.content {
+  max-width: 320px;
+  margin-bottom: var(--spacing-lg);
+}
+
+.title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0 0 var(--spacing-sm);
+}
+
+.description {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.action {
+  margin-top: var(--spacing-md);
+}
+
+.customImage {
+  max-width: 100%;
+  height: auto;
+}
+
+.small .customImage {
+  max-width: 120px;
+}
+
+.medium .customImage {
+  max-width: 200px;
+}
+
+.large .customImage {
+  max-width: 280px;
+}

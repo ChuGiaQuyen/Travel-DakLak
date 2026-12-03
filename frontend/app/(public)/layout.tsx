@@ -1,19 +1,14 @@
-"use client";
+import { Metadata } from "next";
 
-import { QueryProvider } from "@/components/providers/QueryProvider";
-import { ThemeProvider } from "@/components/providers/ThemeProvider";
-import { AuthProvider } from "@/components/providers/AuthProvider";
-import { PublicLayout } from "@/components/layout/PublicLayout";
-import { type ReactNode } from "react";
+export const metadata: Metadata = {
+  title: "Khám phá điểm đến",
+  description: "Tìm kiếm và khám phá các điểm đến du lịch tại Đắk Lắk",
+};
 
-export default function PublicRootLayout({ children }: { children: ReactNode }) {
-  return (
-    <QueryProvider>
-      <ThemeProvider>
-        <AuthProvider>
-          <PublicLayout>{children}</PublicLayout>
-        </AuthProvider>
-      </ThemeProvider>
-    </QueryProvider>
-  );
+export default function PublicLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return <>{children}</>;
 }

@@ -9,7 +9,7 @@ class DestinationResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $isDetail = $request->routeIs('api.v1.destinations.show') || $request->routeIs('api.v1.admin.destinations.show');
+        $isDetail = $request->route()?->getActionMethod() === 'show';
 
         $data = [
             'id' => $this->id,

@@ -11,6 +11,7 @@ class ItineraryDayResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'itinerary_id' => $this->itinerary_id,
             'day_number' => $this->day_number,
             'date' => $this->date?->toISOString(),
             'notes' => $this->notes,
