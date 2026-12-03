@@ -39,3 +39,5 @@ TODO.md
 
 # lint output
 lint-output.txt
+.vercel
+.env*
