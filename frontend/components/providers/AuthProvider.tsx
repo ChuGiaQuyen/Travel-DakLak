@@ -1,108 +1,125 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from "react";
-import { api } from "@/lib/api/client";
-import type { User } from "@/types/auth";
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
+import { apiClient } from "@/lib/api/client";
 
-interface AuthContextType {
-  user: User | null;
-  isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (data: RegisterData) => Promise<void>;
-  logout: () => Promise<void>;
-  updateProfile: (data: Partial<User>) => Promise<void>;
-  updatePreferences: (data: Record<string, unknown>) => Promise<void>;
-}
-
-interface RegisterData {
+export interface User {
+  id: string;
   name: string;
   email: string;
-  password: string;
-  password_confirmation: string;
+  avatar: string | null;
+  role: "admin" | "editor" | "user";
+  email_verified_at?: string;
+  preferences?: UserPreferences;
+  created_at: string;
+  updated_at: string;
 }
 
-const AuthContext = createContext<AuthContextType | null>(null);
+export interface UserPreferences {
+  interests?: string[];
+  budget_range?: string;
+  travel_pace?: string;
+  preferred_transport?: string;
+}
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+interface AuthContextValue {
+  user: User | null;
+  isAuthenticated: boolean;
+  loading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string, password_confirmation: string) => Promise<void>;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+  updateProfile: (data: Partial<User>) => Promise<void>;
+  updatePreferences: (preferences: Partial<UserPreferences>) => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+interface AuthProviderProps {
+  children: ReactNode;
+}
+
+export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const mountedRef = useRef(true);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
-
-  const checkAuth = async () => {
+  const refreshUser = useCallback(async () => {
     try {
-      const response = await api.get("/auth/me");
-      if (response.data.data) {
-        if (mountedRef.current) {
-          setUser(response.data.data);
-        }
+      const response = await apiClient.get<{ user: User; token?: string }>("/auth/me");
+      if (response.data?.user) {
+        setUser(response.data.user);
+      } else {
+        setUser(null);
       }
     } catch {
-      // Ignore errors
+      setUser(null);
     } finally {
-      if (mountedRef.current) {
-        setIsLoading(false);
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshUser();
+  }, [refreshUser]);
+
+  const login = async (email: string, password: string) => {
+    const response = await apiClient.post<{ user: User; token: string }>("/auth/login", { email, password });
+    if (response.data?.user) {
+      setUser(response.data.user);
+      if (response.data.token) {
+        apiClient.setToken(response.data.token);
       }
     }
   };
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    checkAuth();
-  }, []);
-
-  const login = async (email: string, password: string) => {
-    const response = await api.post("/auth/login", { email, password });
-
-    if (!response.data.data) {
-      throw new Error(response.data.message || "Đăng nhập thất bại");
+  const register = async (name: string, email: string, password: string, password_confirmation: string) => {
+    const response = await apiClient.post<{ user: User; token: string }>("/auth/register", { name, email, password, password_confirmation });
+    if (response.data?.user) {
+      setUser(response.data.user);
+      if (response.data.token) {
+        apiClient.setToken(response.data.token);
+      }
     }
-
-    setUser(response.data.data.user);
-  };
-
-  const register = async (data: RegisterData) => {
-    const response = await api.post("/auth/register", data);
-
-    if (!response.data.data) {
-      throw new Error(response.data.message || "Đăng ký thất bại");
-    }
-
-    setUser(response.data.data.user);
   };
 
   const logout = async () => {
-    await api.post("/auth/logout");
-    setUser(null);
+    try {
+      await apiClient.post("/auth/logout");
+    } finally {
+      apiClient.clearToken();
+      setUser(null);
+    }
   };
 
   const updateProfile = async (data: Partial<User>) => {
-    const response = await api.put("/account/profile", data);
-
-    if (!response.data.data) {
-      throw new Error(response.data.message || "Cập nhật thất bại");
+    const response = await apiClient.put<{ user: User }>("/account/profile", data);
+    if (response.data?.user) {
+      setUser(response.data.user);
     }
-
-    setUser(response.data.data);
   };
 
-  const updatePreferences = async (data: Record<string, unknown>) => {
-    const response = await api.put("/account/preferences", data);
-
-    if (!response.data.data) {
-      throw new Error(response.data.message || "Cập nhật sở thích thất bại");
+  const updatePreferences = async (preferences: Partial<UserPreferences>) => {
+    const response = await apiClient.put<{ user: User }>("/account/preferences", preferences);
+    if (response.data?.user) {
+      setUser(response.data.user);
     }
-
-    setUser(response.data.data);
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout, updateProfile, updatePreferences }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: !!user,
+        loading,
+        login,
+        register,
+        logout,
+        refreshUser,
+        updateProfile,
+        updatePreferences,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

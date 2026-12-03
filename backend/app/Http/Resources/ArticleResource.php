@@ -9,7 +9,7 @@ class ArticleResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $isDetail = $request->routeIs('api.v1.articles.show') || $request->routeIs('api.v1.admin.articles.show');
+        $isDetail = $request->route()?->getActionMethod() === 'show';
 
         $data = [
             'id' => $this->id,

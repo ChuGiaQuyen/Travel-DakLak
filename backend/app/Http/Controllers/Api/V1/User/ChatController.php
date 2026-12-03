@@ -5,10 +5,15 @@ namespace App\Http\Controllers\Api\V1\User;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ChatMessageResource;
 use App\Http\Resources\ChatSessionResource;
+use App\Services\AI\ChatService;
 use Illuminate\Http\Request;
 
 class ChatController extends Controller
 {
+    public function __construct(
+        private readonly ChatService $chat,
+    ) {}
+
     public function index(Request $request)
     {
         $sessions = $request->user()
@@ -47,10 +52,12 @@ class ChatController extends Controller
                 'content' => $request->initial_message,
             ]);
 
-            // In real implementation, call AI service here
+            $result = $this->chat->answer($request->initial_message, $session);
+
             $session->messages()->create([
                 'role' => 'assistant',
-                'content' => 'Xin chào! Tôi là trợ lý AI của Đắk Lắk Travel. Tôi có thể giúp gì cho bạn hôm nay?',
+                'content' => $result['content'],
+                'metadata' => ['sources' => $result['sources'], 'degraded' => $result['degraded']],
             ]);
         }
 
@@ -90,10 +97,12 @@ class ChatController extends Controller
             'content' => $request->message,
         ]);
 
-        // In real implementation, call AI service here
+        $result = $this->chat->answer($request->message, $session);
+
         $assistantMessage = $session->messages()->create([
             'role' => 'assistant',
-            'content' => 'Cảm ơn bạn đã hỏi. Tính năng AI đang được phát triển. Hiện tại tôi chỉ có thể trả lời cơ bản.',
+            'content' => $result['content'],
+            'metadata' => ['sources' => $result['sources'], 'degraded' => $result['degraded']],
         ]);
 
         return response()->json([

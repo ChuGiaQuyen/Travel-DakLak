@@ -5,7 +5,7 @@ import { PublicLayout } from "@/components/layout";
 import { Image, Tag, Breadcrumb, Alert, Empty, Spin } from "antd";
 import { CalendarOutlined, UserOutlined, ClockCircleOutlined, TagOutlined } from "@ant-design/icons";
 import { notFound, useParams } from "next/navigation";
-import { tourismApi, type Article } from "@/lib/api/tourism";
+import { articleApi, type Article } from "@/lib/api/tourism";
 import { Typography } from "antd";
 
 const { Title } = Typography;
@@ -111,7 +111,7 @@ export default function ArticleDetailPage() {
 
   useEffect(() => {
     if (!slug) return;
-    tourismApi.getArticle(slug)
+    articleApi.get(slug)
       .then((res) => {
         setArticle(res.data.data);
       })

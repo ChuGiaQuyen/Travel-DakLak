@@ -33,19 +33,22 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/destinations', [DestinationController::class, 'index']);
     Route::get('/destinations/{slug}', [DestinationController::class, 'show']);
+    Route::get('/destinations/{slug}/reviews', [App\Http\Controllers\Api\V1\User\ReviewController::class, 'index']);
+    Route::post('/destinations/{slug}/reviews', [App\Http\Controllers\Api\V1\User\ReviewController::class, 'store'])->middleware('auth:sanctum');
 
     Route::get('/articles', [ArticleController::class, 'index']);
     Route::get('/articles/{slug}', [ArticleController::class, 'show']);
 
     Route::get('/map/destinations', [MapController::class, 'destinations']);
+    Route::get('/map/config', [MapController::class, 'config']);
+    Route::get('/map/directions', [MapController::class, 'directions']);
 
     // AI routes
-    Route::post('/ai/chat', [AIController::class, 'chat']);
-    Route::post('/ai/itineraries/generate', [AIController::class, 'generateItinerary']);
+    Route::post('/ai/chat', [AIController::class, 'chat'])->middleware('throttle:ai-chat');
 
     // Auth routes
-    Route::post('/auth/register', [AuthController::class, 'register']);
-    Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:auth-register');
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
     Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
     Route::get('/auth/me', [AuthController::class, 'me'])->middleware('auth:sanctum');
 
@@ -58,16 +61,22 @@ Route::prefix('v1')->group(function () {
         Route::post('/favorites', [FavoriteController::class, 'store']);
         Route::delete('/favorites/{destinationId}', [FavoriteController::class, 'destroy']);
 
+        Route::put('/reviews/{id}', [App\Http\Controllers\Api\V1\User\ReviewController::class, 'update']);
+        Route::delete('/reviews/{id}', [App\Http\Controllers\Api\V1\User\ReviewController::class, 'destroy']);
+
         Route::get('/itineraries', [ItineraryController::class, 'index']);
         Route::post('/itineraries', [ItineraryController::class, 'store']);
+        Route::post('/itineraries/generate', [ItineraryController::class, 'generate'])->middleware('throttle:itinerary-generate');
         Route::get('/itineraries/{id}', [ItineraryController::class, 'show']);
         Route::put('/itineraries/{id}', [ItineraryController::class, 'update']);
         Route::delete('/itineraries/{id}', [ItineraryController::class, 'destroy']);
+        Route::post('/itineraries/{id}/regenerate-day', [ItineraryController::class, 'regenerateDay']);
+        Route::patch('/itineraries/{id}/items/{itemId}', [ItineraryController::class, 'updateItem']);
 
         Route::get('/chat-sessions', [ChatController::class, 'index']);
         Route::get('/chat-sessions/{id}/messages', [ChatController::class, 'messages']);
         Route::post('/chat-sessions', [ChatController::class, 'store']);
-        Route::post('/chat-sessions/{id}/messages', [ChatController::class, 'sendMessage']);
+        Route::post('/chat-sessions/{id}/messages', [ChatController::class, 'sendMessage'])->middleware('throttle:ai-chat');
     });
 
     // Admin routes

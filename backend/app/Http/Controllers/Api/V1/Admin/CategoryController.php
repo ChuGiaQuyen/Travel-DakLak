@@ -41,7 +41,7 @@ class CategoryController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:255',
             'slug' => 'required|string|max:255|unique:categories,slug',
             'description' => 'nullable|string',
@@ -49,7 +49,7 @@ class CategoryController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $category = Category::create($request->validated());
+        $category = Category::create($data);
 
         return response()->json([
             'data' => new CategoryResource($category),
@@ -71,7 +71,7 @@ class CategoryController extends Controller
     {
         $category = Category::where('slug', $slug)->firstOrFail();
 
-        $request->validate([
+        $data = $request->validate([
             'name' => 'sometimes|string|max:255',
             'slug' => 'sometimes|string|max:255|unique:categories,slug,'.$category->id,
             'description' => 'nullable|string',
@@ -79,7 +79,7 @@ class CategoryController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $category->update($request->validated());
+        $category->update($data);
 
         return response()->json([
             'data' => new CategoryResource($category),

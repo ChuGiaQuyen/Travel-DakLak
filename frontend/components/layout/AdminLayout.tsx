@@ -1,162 +1,118 @@
 "use client";
 
-import { Layout, Menu, Avatar, Dropdown } from "antd";
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
-  HomeOutlined,
-  AppstoreOutlined,
-  UserOutlined,
+  MenuOutlined,
+  CloseOutlined,
+  DashboardOutlined,
+  TagOutlined,
+  ShopOutlined,
   FileTextOutlined,
-  TeamOutlined,
-  SolutionOutlined,
+  UserOutlined,
   SettingOutlined,
   LogoutOutlined,
-  MenuUnfoldOutlined,
-  MenuFoldOutlined,
 } from "@ant-design/icons";
-import { useState, type ReactNode } from "react";
-import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { Layout, Menu, Button, Avatar, Dropdown, Space } from "antd";
 import { useAuth } from "@/components/providers/AuthProvider";
+import styles from "./AdminLayout.module.css";
 
-const { Header: AntHeader, Sider, Content } = Layout;
+const { Header, Sider, Content } = Layout;
 
-interface AdminMenuItem {
-  key: string;
-  label: string;
-  href: string;
-  icon: ReactNode;
-}
-
-const adminMenuItems: AdminMenuItem[] = [
-  { key: "dashboard", label: "Tổng quan", href: "/admin", icon: <HomeOutlined /> },
-  { key: "destinations", label: "Quản lý địa điểm", href: "/admin/destinations", icon: <AppstoreOutlined /> },
-  { key: "categories", label: "Quản lý danh mục", href: "/admin/categories", icon: <AppstoreOutlined /> },
-  { key: "articles", label: "Quản lý bài viết", href: "/admin/articles", icon: <FileTextOutlined /> },
-  { key: "users", label: "Quản lý người dùng", href: "/admin/users", icon: <TeamOutlined /> },
-  { key: "reviews", label: "Kiểm duyệt đánh giá", href: "/admin/reviews", icon: <SolutionOutlined /> },
-  { key: "ai-settings", label: "Cấu hình AI", href: "/admin/ai-settings", icon: <SettingOutlined /> },
+const adminMenuItems = [
+  { key: "/admin", icon: DashboardOutlined, label: "Tổng quan" },
+  { key: "/admin/destinations", icon: ShopOutlined, label: "Điểm đến" },
+  { key: "/admin/categories", icon: TagOutlined, label: "Danh mục" },
+  { key: "/admin/articles", icon: FileTextOutlined, label: "Bài viết" },
+  { key: "/admin/users", icon: UserOutlined, label: "Người dùng" },
+  { key: "/admin/settings", icon: SettingOutlined, label: "Cài đặt" },
 ];
 
 interface AdminLayoutProps {
-  children: ReactNode;
+  children: React.ReactNode;
 }
 
 export function AdminLayout({ children }: AdminLayoutProps) {
-  const { user, logout } = useAuth();
-  const router = useRouter();
   const pathname = usePathname();
+  const { user, logout, isAuthenticated } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleLogout = async () => {
-    await logout();
-    router.push("/");
-    router.refresh();
+  if (!isAuthenticated) {
+    return <div>Loading...</div>;
+  }
+
+  const menuItems = adminMenuItems.map((item) => ({
+    key: item.key,
+    label: (
+      <Link href={item.key} onClick={() => setMobileMenuOpen(false)}>
+        <item.icon style={{ marginRight: 8 }} />
+        {item.label}
+      </Link>
+    ),
+  }));
+
+  const handleLogout = () => {
+    logout();
   };
 
   return (
-    <Layout className="min-h-screen" style={{ overflow: "hidden" }}>
+    <Layout style={{ minHeight: "100vh" }}>
       <Sider
         trigger={null}
         collapsible
         collapsed={collapsed}
-        className="bg-[var(--color-surface)] border-r border-[var(--color-border)] transition-all duration-200"
-        breakpoint="md"
-        onBreakpoint={(broken) => setMobileMenuOpen(broken)}
+        className={styles.sider}
+        breakpoint="lg"
+        onCollapse={(collapsed) => setCollapsed(collapsed)}
       >
-        <div className="h-16 flex items-center justify-between px-4 border-b border-[var(--color-border)]">
-          <div className="flex items-center gap-2">
-            <span className="text-xl font-bold text-[var(--color-primary)]">🌿</span>
-            {!collapsed && <span className="text-lg font-semibold text-[var(--color-text-primary)]">Admin</span>}
-          </div>
-          <button
-            className="p-2 rounded-lg text-[var(--color-text-secondary)] hover:bg-[var(--color-cream)] hover:text-[var(--color-primary)] transition-colors"
-            onClick={() => setCollapsed(!collapsed)}
-            aria-label={collapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"}
-          >
-            {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-          </button>
+        <div className={styles.logo}>
+          <h2>Admin</h2>
         </div>
-
         <Menu
           mode="inline"
+          theme="dark"
           selectedKeys={[pathname]}
-          items={adminMenuItems.map((item) => ({
-            key: item.key,
-            label: (
-              <Link
-                href={item.href}
-                className="flex items-center gap-3 w-full"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <span className="text-[var(--color-text-secondary)]">{item.icon}</span>
-                {!collapsed && <span>{item.label}</span>}
-              </Link>
-            ),
-          }))}
-          onClick={({ key }) => {
-            const item = adminMenuItems.find((i) => i.key === key);
-            if (item?.href) router.push(item.href);
-            setMobileMenuOpen(false);
-          }}
-          style={{ border: "none", background: "transparent" }}
-          className="px-2 py-4"
+          items={menuItems}
+          className={styles.menu}
         />
-
-        {!collapsed && (
-          <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-[var(--color-border)]">
-            <Dropdown
-              menu={{
-                items: [
-                  { key: "profile", label: "Hồ sơ", icon: <UserOutlined />, onClick: () => router.push("/account/profile") },
-                  { key: "logout", label: "Đăng xuất", icon: <LogoutOutlined />, danger: true, onClick: handleLogout },
-                ],
-              }}
-              placement="bottomLeft"
-            >
-              <div className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-[var(--color-cream)] transition-colors cursor-pointer">
-                <Avatar size={36} icon={<UserOutlined />} className="bg-[var(--color-primary)]" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">{user?.name}</p>
-                  <p className="text-xs text-[var(--color-text-secondary)] truncate capitalize">{user?.role}</p>
-                </div>
-              </div>
-            </Dropdown>
-          </div>
-        )}
       </Sider>
-
-      <Layout className="flex-1 flex flex-col">
-        <AntHeader
-          className="h-16 bg-[var(--color-surface)] border-b border-[var(--color-border)] flex items-center px-4 md:px-6"
-          style={{ position: "sticky", top: 0, zIndex: 10 }}
-        >
-          <button
-            className="md:hidden mr-4 p-2 rounded-lg text-[var(--color-text-secondary)] hover:bg-[var(--color-cream)] hover:text-[var(--color-primary)] transition-colors"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? "Đóng menu" : "Mở menu"}
+      <Layout className={styles.layout}>
+        <Header className={styles.header}>
+          <Button
+            type="text"
+            icon={collapsed ? <MenuOutlined /> : <CloseOutlined />}
+            onClick={() => setCollapsed(!collapsed)}
+            className={styles.toggleBtn}
+            aria-label={collapsed ? "Mở menu" : "Đóng menu"}
+          />
+          <div className={styles.spacer} />
+          <Dropdown
+            menu={{
+              items: [
+                { key: "profile", label: "Hồ sơ", icon: <UserOutlined /> },
+                { key: "settings", label: "Cài đặt", icon: <SettingOutlined /> },
+                { type: "divider" },
+                { key: "logout", label: "Đăng xuất", icon: <LogoutOutlined />, danger: true },
+              ],
+              onClick: ({ key }) => {
+                if (key === "logout") handleLogout();
+              },
+            }}
           >
-            {mobileMenuOpen ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-          </button>
-          <h1 className="text-lg font-semibold text-[var(--color-text-primary)]">
-            {adminMenuItems.find((item) => item.href === pathname)?.label || "Quản trị"}
-          </h1>
-        </AntHeader>
-
-        <Content className="flex-1 p-4 md:p-6 lg:p-8 overflow-y-auto">
-          <div className="max-w-7xl mx-auto w-full">{children}</div>
+            <Space>
+              <Avatar size={32} src={user?.avatar} icon={<UserOutlined />}>
+                {user?.name?.charAt(0) || "U"}
+              </Avatar>
+              <span className={styles.username}>{user?.name || "Admin"}</span>
+            </Space>
+          </Dropdown>
+        </Header>
+        <Content className={styles.content}>
+          {children}
         </Content>
       </Layout>
-
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 md:hidden"
-          onClick={() => setMobileMenuOpen(false)}
-          aria-hidden="true"
-        />
-      )}
     </Layout>
   );
 }
-
-export default AdminLayout;

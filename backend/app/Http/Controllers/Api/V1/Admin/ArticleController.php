@@ -41,7 +41,7 @@ class ArticleController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'title' => 'required|string|max:255',
             'slug' => 'required|string|max:255|unique:articles,slug',
             'excerpt' => 'nullable|string',
@@ -52,7 +52,7 @@ class ArticleController extends Controller
             'published_at' => 'nullable|date',
         ]);
 
-        $article = Article::create($request->validated());
+        $article = Article::create($this->withPublishedAt($data));
 
         return response()->json([
             'data' => new ArticleResource($article),
@@ -74,7 +74,7 @@ class ArticleController extends Controller
     {
         $article = Article::where('slug', $slug)->firstOrFail();
 
-        $request->validate([
+        $data = $request->validate([
             'title' => 'sometimes|string|max:255',
             'slug' => 'sometimes|string|max:255|unique:articles,slug,'.$article->id,
             'excerpt' => 'nullable|string',
@@ -85,12 +85,25 @@ class ArticleController extends Controller
             'published_at' => 'nullable|date',
         ]);
 
-        $article->update($request->validated());
+        $article->update($this->withPublishedAt($data));
 
         return response()->json([
             'data' => new ArticleResource($article),
             'message' => 'Cập nhật bài viết thành công',
         ]);
+    }
+
+    /**
+     * When publishing without an explicit date, default published_at to now
+     * so the article becomes visible to the public listing.
+     */
+    private function withPublishedAt(array $data): array
+    {
+        if (($data['status'] ?? null) === 'published' && empty($data['published_at'])) {
+            $data['published_at'] = now();
+        }
+
+        return $data;
     }
 
     public function destroy(Request $request, string $slug)
