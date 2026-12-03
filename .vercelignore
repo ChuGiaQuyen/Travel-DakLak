@@ -1,0 +1,10 @@
+backend
+docs
+.github
+.git
+node_modules
+**/node_modules
+.next
+**/.next
+.vercel
+**/.vercel
