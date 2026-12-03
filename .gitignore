@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# build output
+.next/
+out/
+build/
+dist/
+
+# env
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# editors
+.vscode/
+.idea/
+
+# misc
+*.tsbuildinfo
+
+# markdown docs (keep README.md)
+*.md
+!README.md
+!**/README.md
+!docs/*.md
+.neon
+
+# lint output
+lint-output.txt

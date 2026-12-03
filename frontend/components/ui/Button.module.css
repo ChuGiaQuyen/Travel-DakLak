@@ -1,0 +1,138 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.button:disabled,
+.button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.loading {
+  position: relative;
+  color: transparent !important;
+}
+
+.loadingIcon {
+  position: absolute;
+  color: currentColor;
+  font-size: 1em;
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sizes */
+.small {
+  height: 32px;
+  padding: 0 var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+}
+
+.middle {
+  height: 40px;
+  padding: 0 var(--spacing-md);
+  font-size: var(--font-size-base);
+}
+
+.large {
+  height: 48px;
+  padding: 0 var(--spacing-lg);
+  font-size: var(--font-size-lg);
+  border-radius: var(--radius-lg);
+}
+
+.block {
+  width: 100%;
+}
+
+/* Variants */
+.primary {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+.primary:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+.secondary {
+  background-color: var(--color-sage);
+  border-color: var(--color-sage);
+  color: var(--color-text-primary);
+}
+
+.secondary:hover:not(:disabled) {
+  background-color: #9ab07a;
+  border-color: #9ab07a;
+}
+
+.outline {
+  background-color: transparent;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.outline:hover:not(:disabled) {
+  background-color: var(--color-primary);
+  color: #fff;
+}
+
+.dashed {
+  background-color: transparent;
+  border-color: var(--color-primary);
+  border-style: dashed;
+  color: var(--color-primary);
+}
+
+.dashed:hover:not(:disabled) {
+  background-color: var(--color-primary);
+  color: #fff;
+  border-style: solid;
+}
+
+.text {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--color-primary);
+}
+
+.text:hover:not(:disabled) {
+  background-color: rgba(23, 63, 53, 0.08);
+}
+
+.danger {
+  background-color: var(--color-error);
+  border-color: var(--color-error);
+  color: #fff;
+}
+
+.danger:hover:not(:disabled) {
+  background-color: #a93226;
+  border-color: #a93226;
+}
